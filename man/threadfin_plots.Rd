@@ -90,9 +90,11 @@ plot_trajectory_curve(
 )
 }
 \arguments{
-\item{x}{A \code{\link[=run_threadfin]{run_threadfin()}} result; for \code{plot_clone_map()} also an AnnData after \code{\link[=embed_clones]{embed_clones()}}; for
-\code{plot_label_effects()} also a named list of \code{\link[=profile_association]{profile_association()}} results; for \code{plot_association()} also an
-\code{\link[=association_test]{association_test()}} table; for \code{plot_memory()} also a \code{\link[=clonal_memory]{clonal_memory()}} result.}
+\item{x}{A \code{\link[=run_threadfin]{run_threadfin()}} or \code{\link[=run_spatial]{run_spatial()}} result; for \code{plot_clone_map()} or \code{plot_spatial_clones()} also
+an AnnData; for \code{plot_label_effects()} also a named list of \code{\link[=profile_association]{profile_association()}} results; for
+\code{plot_association()} also an \code{\link[=association_test]{association_test()}} table; for \code{plot_memory()} also a \code{\link[=clonal_memory]{clonal_memory()}} result;
+for \code{plot_profile_explanation()} an \code{\link[=explain_profiles]{explain_profiles()}} result; for \code{plot_trajectory_curve()} a
+\code{\link[=branch_dynamics]{branch_dynamics()}} table.}
 
 \item{file}{File to write; \code{NULL}: none (with \code{output = "file"}, a temporary PNG).}
 
@@ -110,6 +112,9 @@ graphics.}
 \item{label}{The label of \code{x$tests} to draw (default: the first).}
 
 \item{level}{The level of a categorical label to draw (default: the rarest).}
+
+\item{bridge_table}{Bridging-clone data frame from \code{\link[=spatial_bridges]{spatial_bridges()}} (taken from \code{x$bridges} when \code{x} is a
+\code{\link[=run_spatial]{run_spatial()}} result and \code{bridge_table} is \code{NULL}).}
 }
 \value{
 As \code{\link[=plot_threadfin]{plot_threadfin()}}.
@@ -125,7 +130,11 @@ or label column (\code{threadfin.pl.clone_map}; categories as one panel each);
 (\code{threadfin.pl.label_effects});
 \item \code{plot_association()}: programme effects of one label, as a forest plot (\code{threadfin.pl.association});
 \item \code{plot_memory()}: clonal memory, the change of a clone between snapshots against other clones
-(\code{threadfin.pl.memory}).
+(\code{threadfin.pl.memory});
+\item \code{plot_spatial_clones()}, \code{plot_spatial_bridges()}: spatial tissue clone maps and multi-compartment bridging
+clones (\code{threadfin.pl.spatial_clones}, \code{threadfin.pl.spatial_bridges});
+\item \code{plot_profile_explanation()}, \code{plot_trajectory_curve()}: top non-receptor gene/state loadings for clone axes
+and binned clone-pseudotime dynamics (\code{threadfin.pl.profile_explanation}, \code{threadfin.pl.trajectory_curve}).
 }
 }
 \examples{

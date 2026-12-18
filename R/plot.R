@@ -60,14 +60,22 @@ plot_threadfin <- function(fun, ..., file = NULL, dpi = NULL, output = c("device
 #'   (`threadfin.pl.label_effects`);
 #' * `plot_association()`: programme effects of one label, as a forest plot (`threadfin.pl.association`);
 #' * `plot_memory()`: clonal memory, the change of a clone between snapshots against other clones
-#'   (`threadfin.pl.memory`).
+#'   (`threadfin.pl.memory`);
+#' * `plot_spatial_clones()`, `plot_spatial_bridges()`: spatial tissue clone maps and multi-compartment bridging
+#'   clones (`threadfin.pl.spatial_clones`, `threadfin.pl.spatial_bridges`);
+#' * `plot_profile_explanation()`, `plot_trajectory_curve()`: top non-receptor gene/state loadings for clone axes
+#'   and binned clone-pseudotime dynamics (`threadfin.pl.profile_explanation`, `threadfin.pl.trajectory_curve`).
 #'
-#' @param x A [run_threadfin()] result; for `plot_clone_map()` also an AnnData after [embed_clones()]; for
-#'   `plot_label_effects()` also a named list of [profile_association()] results; for `plot_association()` also an
-#'   [association_test()] table; for `plot_memory()` also a [clonal_memory()] result.
+#' @param x A [run_threadfin()] or [run_spatial()] result; for `plot_clone_map()` or `plot_spatial_clones()` also
+#'   an AnnData; for `plot_label_effects()` also a named list of [profile_association()] results; for
+#'   `plot_association()` also an [association_test()] table; for `plot_memory()` also a [clonal_memory()] result;
+#'   for `plot_profile_explanation()` an [explain_profiles()] result; for `plot_trajectory_curve()` a
+#'   [branch_dynamics()] table.
 #' @param color Column to colour the clones by (`NULL`: the programme).
 #' @param label The label of `x$tests` to draw (default: the first).
 #' @param level The level of a categorical label to draw (default: the rarest).
+#' @param bridge_table Bridging-clone data frame from [spatial_bridges()] (taken from `x$bridges` when `x` is a
+#'   [run_spatial()] result and `bridge_table` is `NULL`).
 #' @param ... Further arguments of the Python plotting function (e.g. `facet`, `ncols`, `title`).
 #' @inheritParams plot_threadfin
 #' @return As [plot_threadfin()].
