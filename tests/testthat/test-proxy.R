@@ -1,8 +1,8 @@
 test_that("tf reaches every Python function, with R numbers coerced", {
   skip_if_no_threadfin()
-  expect_true(all(c("run", "tl", "pp", "pl", "sim", "read_contigs", "ThreadfinResult") %in% names(tf)))
-  expect_true(all(c("clone_profiles", "embed_clones", "tune_clone_map", "map_quality") %in% names(tf$tl)))
-  expect_match(tf$`__version__`, "^4\\.")
+  expect_true(all(c("run", "tl", "sp", "pp", "pl", "sim", "read_contigs", "ThreadfinResult") %in% names(tf)))
+  expect_true(all(c("clone_profiles", "embed_clones", "tune_clone_map", "map_quality", "explain_profiles") %in% names(tf$tl)))
+  expect_match(tf$`__version__`, "^1\\.")
   a <- tf$sim$simulate_repertoire(n_clones = 600, random_state = 0)     # R doubles where Python takes int
   b <- fixture("sim")
   same <- reticulate::py_eval("lambda a, b: bool((a.obsm['X_pca'] == b.obsm['X_pca']).all() and a.obs.equals(b.obs))")
