@@ -35,10 +35,5 @@ Useful links:
 \author{
 \strong{Maintainer}: Chen Zhu \email{103236530+Reynold4k@users.noreply.github.com} [copyright holder]
 
-Authors:
-\itemize{
-  \item Chen Zhu \email{103236530+Reynold4k@users.noreply.github.com} [copyright holder]
-}
-
 }
 \keyword{internal}

@@ -290,6 +290,9 @@ print.threadfin_dict <- function(x, ...) {
     threadfin_profile_association = "Profile association",
     threadfin_memory = "Clonal memory",
     threadfin_export_lag = "Export lag",
+    threadfin_spatial_colocalization = "Spatial co-localization (zero-shared-spot)",
+    threadfin_cross_section = "3-D serial-section persistence",
+    threadfin_profile_explanation = "Clone profile explanation",
     "Threadfin result"
   )
   cat(title, "\n")

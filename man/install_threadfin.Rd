@@ -8,7 +8,7 @@ install_threadfin(
   envname = "r-threadfin",
   method = c("auto", "virtualenv", "conda"),
   extras = "dandelion",
-  version = ">=4.6",
+  version = ">=1.0.0",
   python_version = NULL,
   ...
 )
@@ -23,7 +23,7 @@ install_threadfin(
 \item{extras}{Extras of the Python package: \code{"dandelion"} (the default) installs Dandelion 0.5.x, which calls
 clones from receptor contigs; \code{NULL} installs Threadfin alone (then pass clone ids yourself).}
 
-\item{version}{Version requirement of threadfin, e.g. \code{">=4.6"} or \code{"4.6.1"} (exactly this version); \code{NULL}
+\item{version}{Version requirement of threadfin, e.g. \code{">=1.0.0"} or \code{"1.0.0"} (exactly this version); \code{NULL}
 installs the latest release.}
 
 \item{python_version}{Python version for a new environment: a constraint for virtual environments (default
@@ -43,7 +43,7 @@ restart R.
 \examples{
 \dontrun{
 install_threadfin()                    # threadfin with Dandelion, from PyPI
-install_threadfin(version = "4.6.1")   # exactly this version
+install_threadfin(version = "1.0.0")   # exactly this version
 }
 }
 \seealso{

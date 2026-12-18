@@ -10,7 +10,7 @@
 #'   `"virtualenv"` or `"conda"`.
 #' @param extras Extras of the Python package: `"dandelion"` (the default) installs Dandelion 0.5.x, which calls
 #'   clones from receptor contigs; `NULL` installs Threadfin alone (then pass clone ids yourself).
-#' @param version Version requirement of threadfin, e.g. `">=4.6"` or `"4.6.1"` (exactly this version); `NULL`
+#' @param version Version requirement of threadfin, e.g. `">=1.0.0"` or `"1.0.0"` (exactly this version); `NULL`
 #'   installs the latest release.
 #' @param python_version Python version for a new environment: a constraint for virtual environments (default
 #'   `">=3.10"`), a version for conda (default `"3.12"`).
@@ -21,11 +21,11 @@
 #' @examples
 #' \dontrun{
 #' install_threadfin()                    # threadfin with Dandelion, from PyPI
-#' install_threadfin(version = "4.6.1")   # exactly this version
+#' install_threadfin(version = "1.0.0")   # exactly this version
 #' }
 #' @export
 install_threadfin <- function(envname = "r-threadfin", method = c("auto", "virtualenv", "conda"),
-                              extras = "dandelion", version = ">=4.6", python_version = NULL, ...) {
+                              extras = "dandelion", version = ">=1.0.0", python_version = NULL, ...) {
   method <- match.arg(method)
   spec <- .pip_spec(extras, version)
   if (method == "auto") method <- .install_method(envname, python_version)
@@ -72,7 +72,7 @@ threadfin_available <- function() {
   isTRUE(tryCatch(.require_threadfin(), error = function(e) FALSE))
 }
 
-.pip_spec <- function(extras = "dandelion", version = ">=4.6") {
+.pip_spec <- function(extras = "dandelion", version = ">=1.0.0") {
   if (!is.null(extras)) {
     extras <- as.character(extras)
     if (anyNA(extras) || !all(grepl("^[A-Za-z0-9_.-]+$", extras))) {

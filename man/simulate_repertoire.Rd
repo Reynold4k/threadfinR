@@ -21,7 +21,7 @@ trying Threadfin without data (Tutorial 1). It already has clone ids (\code{obs$
 (\code{obsm["X_pca"]}), so run it with \code{run_threadfin(adata, donor_key = "donor", sample_key = "context", basis = "X_pca")}.
 }
 \examples{
-\dontshow{if (threadfin_available()) withAutoprint(\{ # examplesIf}
+\dontshow{if (threadfin_available()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 adata <- simulate_repertoire(n_clones = 300, random_state = 0)
 adata
 \dontshow{\}) # examplesIf}

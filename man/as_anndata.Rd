@@ -42,7 +42,7 @@ zellkonverter: the raw counts become a sparse \code{X} (cells x genes), the cell
 an \code{obsm} embedding.
 }
 \examples{
-\dontshow{if (threadfin_available() && requireNamespace("SeuratObject", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+\dontshow{if (threadfin_available() && requireNamespace("SeuratObject", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 counts <- Matrix::rsparsematrix(50, 20, 0.3, rand.x = function(n) rpois(n, 3) + 1)
 dimnames(counts) <- list(paste0("Gene", 1:50), paste0("cell", 1:20))
 so <- SeuratObject::CreateSeuratObject(counts)

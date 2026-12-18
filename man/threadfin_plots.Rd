@@ -7,6 +7,10 @@
 \alias{plot_label_effects}
 \alias{plot_association}
 \alias{plot_memory}
+\alias{plot_spatial_clones}
+\alias{plot_spatial_bridges}
+\alias{plot_profile_explanation}
+\alias{plot_trajectory_curve}
 \title{Threadfin's figures}
 \usage{
 plot_overview(
@@ -44,6 +48,40 @@ plot_association(
 )
 
 plot_memory(
+  x,
+  ...,
+  file = NULL,
+  dpi = NULL,
+  output = c("device", "file", "raster")
+)
+
+plot_spatial_clones(
+  x,
+  color = NULL,
+  ...,
+  file = NULL,
+  dpi = NULL,
+  output = c("device", "file", "raster")
+)
+
+plot_spatial_bridges(
+  x,
+  bridge_table = NULL,
+  ...,
+  file = NULL,
+  dpi = NULL,
+  output = c("device", "file", "raster")
+)
+
+plot_profile_explanation(
+  x,
+  ...,
+  file = NULL,
+  dpi = NULL,
+  output = c("device", "file", "raster")
+)
+
+plot_trajectory_curve(
   x,
   ...,
   file = NULL,
@@ -91,7 +129,7 @@ or label column (\code{threadfin.pl.clone_map}; categories as one panel each);
 }
 }
 \examples{
-\dontshow{if (threadfin_available()) withAutoprint(\{ # examplesIf}
+\dontshow{if (threadfin_available()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 \donttest{
 res <- run_threadfin(simulate_repertoire(n_clones = 300, random_state = 0), donor_key = "donor",
                      sample_key = "context", basis = "X_pca", state_key = "true_state",

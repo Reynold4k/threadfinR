@@ -1,0 +1,125 @@
+---
+title: "Advanced analyses in R: time points, export lag, heritability, T cells, and frozen transfer"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Advanced analyses in R: time points, export lag, heritability, T cells, and frozen transfer}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+have_python <- threadfin::threadfin_available()
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+Once you have run `run_threadfin()` on a single snapshot, `threadfin` in R exposes every specialized module from `threadfin v4.7.0`—both as native R wrappers and via direct `tf$` access.
+
+## 1. Clonal memory across time points or tissues (`clonal_memory()`)
+
+Test whether clones keep their transcriptional state across longitudinal follow-up visits or across tissues (for example, lymph node and blood, or Peyer's patch and lamina propria), against a null pairing different clones from the same donor and time/tissue pair:
+
+```{r memory, eval = have_python}
+library(threadfin)
+
+adata_t <- simulate_repertoire(n_clones = 600, n_timepoints = 3, memory = 0.8, random_state = 0)
+res_t <- run_threadfin(
+  adata_t,
+  donor_key = "donor",
+  sample_key = "context",
+  basis = "X_pca",
+  time_key = "timepoint",
+  verbose = FALSE
+)
+res_t$memory
+```
+
+## 2. GC-to-output SHM and time lag (`export_lag()`)
+
+Inside clones containing both GC B cells and exported plasma cells or memory B cells, measure how far behind its own GC sisters the exported output lags in somatic hypermutation (or in days when `time_key` is supplied):
+
+```{r export-lag}
+lag <- export_lag(
+  adata,
+  state_key = "cell_type",
+  source_states = "GC",
+  output_states = c("Plasmablast", "PlasmaCell"),
+  mutation_key = "mutation_frequency",
+  within = c("donor", "timepoint"),
+  time_key = "day",
+  isotype_key = "isotype",
+  switched_only = TRUE,
+  donor_key = "donor"
+)
+lag
+```
+
+## 3. Continuous gene gradients and per-gene clonal heritability
+
+When clones vary along a smooth continuum (or when you want to find which genes are inherited within clones across sister cells):
+
+```{r genes}
+# Smooth gene gradients across the clone neighbour graph (works even with 1 programme)
+grad_genes <- landscape_genes(adata, layer = "log_norm", n_top = 50)
+head(grad_genes)
+
+# Programme marker genes restricted to ONE cell type (e.g. plasmablasts only)
+pb_markers <- programme_markers(adata, state_key = "cell_type", state = "Plasmablast")
+head(pb_markers)
+
+# Clonal ICC per gene (strips IG/TR genes automatically; already sorted by excess_icc)
+gene_h2 <- gene_heritability(adata, context_key = "donor", strata_key = "sample", n_perm = 100)
+head(gene_h2[order(-gene_h2$excess_icc), ], 15)
+```
+
+## 4. Comparing `representation = "kernel"` vs `"mean"`
+
+Use `"kernel"` (default) for exploratory clone maps and multi-state mixtures, and compare `"mean"` for supervised clone prediction on unimodal axes with many tiny 2–5 cell clones:
+
+```{r kernel-vs-mean, eval = have_python}
+adata_k <- simulate_repertoire(n_clones = 400, random_state = 0)
+prof_k <- clone_profiles(adata_k, basis = "X_pca", context_key = "context", donor_key = "donor",
+                         representation = "kernel", verbose = FALSE)
+
+adata_m <- simulate_repertoire(n_clones = 400, random_state = 0)
+prof_m <- clone_profiles(adata_m, basis = "X_pca", context_key = "context", donor_key = "donor",
+                         representation = "mean", verbose = FALSE)
+head(prof_k[, c("n_cells", "reliability")])
+```
+
+## 5. T cells and non-VDJ lineage barcodes
+
+- **T cells:** Pass 10x TCR contigs or an AIRR `.tsv` as `bcr = ...`. Threadfin strips all `TRA/TRB/TRG/TRD` genes automatically and clusters paired beta+alpha junctions at `1.0` identity.
+- **Lineage barcodes (LARRY, CRISPR, lentiviral tracing):** Store donor-prefixed barcode clone IDs in `clone_id` and omit `bcr`:
+
+```{r barcodes}
+seurat_obj$clone_id <- paste0(seurat_obj$replicate, "|", seurat_obj$larry_barcode)
+res_bc <- run_threadfin(seurat_obj, donor_key = "replicate", sample_key = "replicate", strata_key = "library")
+```
+
+## 6. Frozen cross-cohort / spatial transfer & lineage trees via `tf$`
+
+Because `tf` exposes the entire Python `threadfin` (`v4.7.0`) package directly in R, newer classes such as `FrozenExpressionModel`, `StateDensityModel`, and `tf$phylo` work natively:
+
+```{r frozen-and-phylo}
+# 1) Frozen receptor-masked expression transfer (zero query refitting / zero spatial bystander training!)
+#    Note: subset adata_ref and adata_query to the same shared gene universe before fit/transform.
+frozen <- tf$pp$FrozenExpressionModel$fit(adata_ref, n_top_genes = 2000L, n_comps = 30L, random_state = 0L)
+X_query <- frozen$transform(adata_query)
+
+# 2) Fixed reference-atlas clone state densities
+sdm <- tf$StateDensityModel$fit(
+  x = adata_ref$obsm[["X_threadfin"]],
+  clone_ids = adata_ref$obs[["clone_id"]],
+  contexts = adata_ref$obs[["donor"]],
+  n_states = 16L,
+  random_state = 0L
+)
+dens <- sdm$transform(x = X_query, clone_ids = adata_query$obs[["clone_id"]], contexts = adata_query$obs[["donor"]])
+
+# 3) Within-clone mutation-tree heritability (from Dowser / IgPhyML pairwise tree distances)
+#    tree_pairs_df requires 0-based integer row indices `i`, `j` into `adata` and tree distance `d`.
+forest <- tf$tl$lineage_forest(clones = adata$obs[["clone_id"]], pairs = tree_pairs_df, blocks = adata$obs[["sample"]], depth = adata$obs[["shm"]])
+lh <- tf$tl$lineage_heritability(y = adata$obsm[["X_threadfin"]][, 1:5], forest = forest, n_perm = 999L)
+print(lh)
+lh$table
+```

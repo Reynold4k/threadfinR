@@ -133,6 +133,36 @@ plot_memory <- function(x, ..., file = NULL, dpi = NULL, output = c("device", "f
   plot_threadfin("memory", x, ..., file = file, dpi = dpi, output = output)
 }
 
+#' @rdname threadfin_plots
+#' @export
+plot_spatial_clones <- function(x, color = NULL, ..., file = NULL, dpi = NULL, output = c("device", "file", "raster")) {
+  adata <- if (is.list(x) && !is.null(attr(x, "adata", exact = TRUE))) attr(x, "adata", exact = TRUE) else x
+  plot_threadfin("spatial_clones", adata, color = color, ..., file = file, dpi = dpi, output = output)
+}
+
+#' @rdname threadfin_plots
+#' @export
+plot_spatial_bridges <- function(x, bridge_table = NULL, ..., file = NULL, dpi = NULL,
+                                 output = c("device", "file", "raster")) {
+  if (is.list(x) && !is.null(attr(x, "adata", exact = TRUE))) {
+    if (is.null(bridge_table)) bridge_table <- x$bridges
+    x <- attr(x, "adata", exact = TRUE)
+  }
+  plot_threadfin("spatial_bridges", x, bridge_table, ..., file = file, dpi = dpi, output = output)
+}
+
+#' @rdname threadfin_plots
+#' @export
+plot_profile_explanation <- function(x, ..., file = NULL, dpi = NULL, output = c("device", "file", "raster")) {
+  plot_threadfin("profile_explanation", x, ..., file = file, dpi = dpi, output = output)
+}
+
+#' @rdname threadfin_plots
+#' @export
+plot_trajectory_curve <- function(x, ..., file = NULL, dpi = NULL, output = c("device", "file", "raster")) {
+  plot_threadfin("trajectory_curve", x, ..., file = file, dpi = dpi, output = output)
+}
+
 # An argument of a plotting function: a run result stands for its AnnData.
 .plot_arg <- function(a) {
   if (inherits(a, "threadfin_result")) {

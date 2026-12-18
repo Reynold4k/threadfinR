@@ -40,7 +40,7 @@ or returns it as a raster. With \code{file}, the file is the one Threadfin itsel
 argument), in the format of its extension (\code{.pdf}, \code{.png}, \code{.svg}, ...).
 }
 \examples{
-\dontshow{if (threadfin_available()) withAutoprint(\{ # examplesIf}
+\dontshow{if (threadfin_available()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 \donttest{
 res <- run_threadfin(simulate_repertoire(n_clones = 300, random_state = 0),
                      donor_key = "donor", sample_key = "context", basis = "X_pca",

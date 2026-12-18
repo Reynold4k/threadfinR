@@ -23,22 +23,28 @@ receptor genes, scaling, PCA and optionally Harmony over technical batches, stor
 \code{\link[=run_threadfin]{run_threadfin()}} does this itself when no \code{basis} is given.
 }
 \examples{
-\dontshow{if (threadfin_available()) withAutoprint(\{ # examplesIf}
+\dontshow{if (threadfin_available()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # adata <- as_anndata(seurat_obj)
 # prepare_embedding(adata, n_top_genes = 3000, n_comps = 30)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-Other analysis steps:
-\code{\link[=clonal_coherence]{clonal_coherence()}},
-\code{\link[=clonal_memory]{clonal_memory()}},
-\code{\link[=clone_profiles]{clone_profiles()}},
-\code{\link[=embed_clones]{embed_clones()}},
-\code{\link[=export_lag]{export_lag()}},
-\code{\link[=find_programmes]{find_programmes()}},
-\code{\link[=gene_heritability]{gene_heritability()}},
-\code{\link[=profile_association]{profile_association()}},
-\code{\link[=programme_composition]{programme_composition()}},
-\code{\link[=programme_markers]{programme_markers()}}
+Other analysis steps: 
+\code{\link{branch_dynamics}()},
+\code{\link{clonal_coherence}()},
+\code{\link{clonal_memory}()},
+\code{\link{clone_diversity}()},
+\code{\link{clone_profiles}()},
+\code{\link{clone_pseudotime}()},
+\code{\link{compare_representations}()},
+\code{\link{embed_clones}()},
+\code{\link{embed_featuremap}()},
+\code{\link{explain_profiles}()},
+\code{\link{export_lag}()},
+\code{\link{find_programmes}()},
+\code{\link{gene_heritability}()},
+\code{\link{profile_association}()},
+\code{\link{programme_composition}()},
+\code{\link{programme_markers}()}
 }
 \concept{analysis steps}

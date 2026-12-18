@@ -1,23 +1,23 @@
 Package: threadfin
 Type: Package
-Title: R Interface to 'Threadfin' for Clone-Level Single-Cell Analysis
-Version: 0.1.0
+Title: R Interface to 'Threadfin' for Single-Cell and Spatial V(D)J Clonal Analysis
+Version: 1.0.0
 Authors@R: 
     person("Chen", "Zhu", , "103236530+Reynold4k@users.noreply.github.com",
            role = c("aut", "cre", "cph"))
 Description: An interface to the 'Python' package 'Threadfin'
-    <https://github.com/Reynold4k/Threadfin> for paired single-cell RNA and
-    B-cell or T-cell receptor (BCR or TCR) sequencing. Each clone is
-    described by the distribution of its cells' transcriptional states, so
-    that clones, not cells, are compared, mapped and tested: whether cells of
-    one clone share their state, a map with one point per clone, groups of
-    clones that behave alike, clone-level tests of measured labels, whether
-    clones keep their state over time, and how far a clone's output lags
-    behind its own germinal-centre cells. It takes 'h5ad' files, 'Seurat'
-    and 'SingleCellExperiment' objects with Cell Ranger or AIRR receptor
-    tables, and returns the results as data frames. Every analysis runs in
-    'Threadfin' through 'reticulate', so results equal those of the 'Python'
-    package.
+    <https://github.com/Reynold4k/Threadfin> for paired single-cell and
+    spatial V(D)J (BCR or TCR) or lineage-barcoded transcriptomics. Each clone
+    is described by a hybrid empirical-Bayes shrunken profile combining exact
+    mean cell-state coordinates with multi-scale orthogonal random Fourier
+    features, so that clones, not cells, are compared, mapped, explained, and
+    tested: clonal coherence, auto-tuned Clone UMAP and FeatureMAP-GVA maps,
+    geodesic trajectories, gene-level profile explanations, spatial V(D)J
+    zero-shared-spot co-localization, 3-D serial-section persistence,
+    multi-compartment bridging clones, clonal programmes, clonal memory, and
+    export lag. Takes 'h5ad' files, 'Seurat' and 'SingleCellExperiment' objects
+    with Cell Ranger or AIRR tables, and runs in 'Threadfin' through
+    'reticulate' so results equal those of the 'Python' package.
 License: MIT + file LICENSE
 URL: https://github.com/Reynold4k/threadfinR,
     https://github.com/Reynold4k/Threadfin
@@ -44,6 +44,7 @@ Config/testthat/edition: 3
 Encoding: UTF-8
 Language: en-GB
 Roxygen: list(markdown = TRUE)
-SystemRequirements: Python (>= 3.10) with the 'threadfin' package (>= 4.6),
+SystemRequirements: Python (>= 3.10) with the 'threadfin' package (>= 1.0.0),
     installed by install_threadfin()
 Config/roxygen2/version: 8.1.1
+RoxygenNote: 7.3.2

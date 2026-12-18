@@ -1,123 +1,160 @@
+# Threadfin for R (`threadfinR`, `v1.0.0`)
+
+**Compare immune clones—not just single cells or mixed tissue spots—from paired single-cell and spatial V(D)J (BCR, TCR, or lineage-barcoded) data directly in R (`Seurat`, `SingleCellExperiment`, or `.h5ad`).**
+
+[![R-CMD-check](https://github.com/Reynold4k/threadfinR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Reynold4k/threadfinR/actions/workflows/R-CMD-check.yaml)
+[![PyPI version](https://img.shields.io/pypi/v/threadfin?style=flat-square&color=2a78d6&label=threadfin%20Python)](https://pypi.org/project/threadfin/)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-2a78d6?style=flat-square)](LICENSE.md)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23824521-2a78d6?style=flat-square)](https://doi.org/10.5281/zenodo.23824521)
+
+> **Note on package name:** The GitHub repository is **`Reynold4k/threadfinR`**, and once installed you load it in R with **`library(threadfin)`**. Every analysis runs inside the synchronized Python [`Threadfin`](https://github.com/Reynold4k/Threadfin) (`v1.0.0`) engine via `reticulate`, so every single number matches Python identically.
+
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Reynold4k/Threadfin/main/docs/_static/threadfin_overview.png" width="720" alt="Threadfin turns paired single-cell RNA and receptor sequencing into a clone embedding, one point per clone">
+  <img src="https://raw.githubusercontent.com/Reynold4k/Threadfin/main/docs/_static/threadfin_workflow.png" width="100%" alt="Threadfin v1.0.0 workflow: receptor-masked single-cell and spatial V(D)J embedding, hybrid multi-scale ORF + exact mean BLUP clone profiles, clonal coherence test, clone map, feature interpretability, programmes, and spatial tissue reconstruction.">
 </p>
 
-<h1 align="center">Threadfin for R</h1>
+## Why use `threadfin` in R? (Plain-English beginner guide)
 
-<p align="center"><b>Which B-cell and T-cell clones behave alike, and what explains it: paired single-cell RNA and receptor data in, clone-level answers out</b></p>
+Standard single-cell workflows in `Seurat` or `SingleCellExperiment` treat every cell as an independent observation. For clonal biology, that causes four problems:
+1. **Giant clones hijack cell-level tests** (pseudoreplication—a 200-cell clone gets 200 votes while a 2-cell clone gets 2).
+2. **Simple clone averages erase mixed ("bridging") clones** spanning germinal-centre + plasma-cell or follicular + extrafollicular niches.
+3. **Most *in vivo* clones have only 2–5 cells**—methods with a `≥ 10`-cell floor throw away 70–98% of your repertoire.
+4. **Spatial V(D)J spots mix B/T cells with surrounding stroma** ("fruit smoothie" bystander dilution).
 
-<p align="center">
-  <a href="https://github.com/Reynold4k/threadfinR/actions/workflows/R-CMD-check.yaml"><img src="https://img.shields.io/github/actions/workflow/status/Reynold4k/threadfinR/R-CMD-check.yaml?branch=main&style=flat-square&label=R-CMD-check" alt="R-CMD-check"></a>
-  <a href="https://pypi.org/project/threadfin/"><img src="https://img.shields.io/pypi/v/threadfin?style=flat-square&color=2a78d6&label=threadfin%20(Python)" alt="threadfin on PyPI"></a>
-  <a href="https://github.com/Reynold4k/threadfinR/blob/main/LICENSE.md"><img src="https://img.shields.io/badge/licence-MIT-2a78d6?style=flat-square" alt="MIT licence"></a>
-</p>
+`threadfin` (`v1.0.0`) solves all four in seconds on standard CPUs:
+- **Hybrid multi-scale ORF + exact mean BLUP clone profiles (`representation = "hybrid"` default)**: retains **100% of clones with ≥ 2 cells**, delivers **> 92% direct linear explainability** back to non-IG genes (`explain_profiles()`), separates real multi-compartment bridging clones (`state_spread` & `bridging_score`), and runs **5–40× faster** than earlier releases (and **> 1,000× faster** than optimal-transport tools like `Clonotrace`).
+- **First-class Spatial V(D)J biology (`run_spatial()`, `spatial_colocalization()`, `cross_section_persistence()`, `spatial_bridges()`)**: removes stromal bystander mixing via lineage-intrinsic panel renormalization, tests physical co-localization strictly across **zero-shared-spot** neighbours, and tracks 3-D serial-section clonal persistence.
+- **Branching trajectories & interpretability**: `embed_featuremap()`, `clone_pseudotime()`, `branch_dynamics()`, `explain_profiles()`, `clone_diversity()`, `compare_representations()`.
 
-<p align="center"><sub>The R interface to the Python package <a href="https://github.com/Reynold4k/Threadfin">Threadfin</a>. Every analysis runs in Threadfin itself through reticulate, so the numbers are those of the Python package.</sub></p>
+## Vignette roadmap (pick where to start)
 
-## Get started
+| Goal | Open this vignette | Data |
+|---|---|---|
+| **First run in ~1 minute** with known ground truth (zero downloads) | `vignette("threadfin")` ([source](vignettes/threadfin.Rmd)) | Simulated (offline) |
+| **Run on your own `Seurat` or `SingleCellExperiment`** (+ `scRepertoire`, 10x/AIRR contigs, choosing keys) | `vignette("your_data_seurat_sce")` ([source](vignettes/your_data_seurat_sce.Rmd)) | Your R objects |
+| **Spatial V(D)J biology, gene attribution & branching trajectories** *(new in v1.0.0)* | `vignette("spatial_vdj_and_interpretability")` ([source](vignettes/spatial_vdj_and_interpretability.Rmd)) | Visium / Slide-seq / any repertoire |
+| **Time points, SHM export lag, heritability, T cells, barcodes & frozen models** | `vignette("advanced_analyses")` ([source](vignettes/advanced_analyses.Rmd)) | Longitudinal / T / trees |
+| **Plain-English beginner docs & Python tutorials 01–09** | [Background](https://github.com/Reynold4k/Threadfin/blob/main/docs/background.md) · [Tutorials 01–09](https://github.com/Reynold4k/Threadfin/blob/main/docs/tutorials/index.md) · [FAQ](https://github.com/Reynold4k/Threadfin/blob/main/docs/faq.md) | Reference |
+
+## Installation (one-time setup)
 
 ```r
 install.packages("remotes")
 remotes::install_github("Reynold4k/threadfinR")
-threadfin::install_threadfin()     # once: a Python environment "r-threadfin" with Threadfin and Dandelion from PyPI
+
+# Creates a self-contained "r-threadfin" Python environment with threadfin[dandelion] (>= 1.0.0)
+threadfin::install_threadfin()
 ```
 
-Restart R. You need, for the same cells, the raw gene counts, the receptor contigs and the donor and sample of
-each cell. One call gives the answers:
+**Restart R** after `install_threadfin()`. Check that everything loads cleanly with `threadfin::threadfin_available()`.
+
+## Quickstart
+
+### 1. Offline single-cell run in ~1 minute (no download needed)
 
 ```r
 library(threadfin)
 
+adata <- simulate_repertoire(n_clones = 600, random_state = 0)
 res <- run_threadfin(
-  "b_cells.h5ad",                           # raw counts, one row per cell
-  bcr = "filtered_contig_annotations.csv",  # Cell Ranger contigs, or an AIRR .tsv
-  donor_key = "donor",                      # the individual each cell came from
-  sample_key = "sample",                    # the sample or library each cell came from
-  n_jobs = 8
+  adata,
+  donor_key = "donor",
+  sample_key = "context",
+  basis = "X_pca",
+  state_key = "true_state",
+  test = "true_programme"
 )
-summary(res)                                # the plain-language report
-plot_overview(res)                          # clone map, coherence, stability, programme composition
-res$clones                                  # one row per clone with two or more cells
+
+summary(res)                                # plain-English report of every test and warning
+plot_overview(res)                          # clone map, coherence null, stability, composition
+exp <- explain_profiles(res, state_key = "true_state")  # direct non-IG gene & state attribution
+head(res$clones)                            # one row per clone (>= 2 cells), with state_spread & bridging_score
 ```
 
-A Seurat object or a SingleCellExperiment works the same way, with the contigs as a data frame, and the results go
-back to it:
+### 2. On your own `Seurat` or `SingleCellExperiment`
 
 ```r
-res <- run_threadfin(seurat_obj, bcr = read.csv("filtered_contig_annotations.csv"),
-                     donor_key = "donor", sample_key = "sample", test = c("isotype", "antigen_binding"))
+library(threadfin)
+
+contigs <- read.csv("filtered_contig_annotations.csv")
+
+res <- run_threadfin(
+  seurat_obj,
+  bcr = contigs,                           # omit if seurat_obj$clone_id is already set (e.g. from scRepertoire)
+  donor_key = "donor",                     # biological individual
+  sample_key = "donor",                    # nuisance context to centre on (never a tissue/gate you test!)
+  strata_key = "sample",                   # finest library/tube unit for coherence permutations
+  state_key = "cell_type",                 # RNA cell types (describes programmes only)
+  test = c("isotype", "antigen_binding"),  # orthogonal held-out labels to test
+  n_jobs = 8
+)
+
+summary(res)
+plot_overview(res, file = "threadfin_overview.pdf")
+
+# Attach clone programmes back onto your Seurat object for DimPlot()
 seurat_obj$clone_programme <- res$cells$clone_programme[match(colnames(seurat_obj), res$cells$cell)]
 ```
 
-No data at hand: `simulate_repertoire()` makes a repertoire with a known answer, and `vignette("threadfin")` runs
-everything on it.
-
-## What it answers
-
-The cells of one clone are spread over states: germinal-centre B cells, ASCs (antibody-secreting cells) and memory
-B cells. Two clones can have the same average state and still differ in how
-their cells are spread. Threadfin describes every clone by that distribution, compares clones rather than cells,
-and tests with clones as the unit, so large clones cannot dominate and P values are not inflated.
-
-| Question | In the result | Step by step |
-|---|---|---|
-| Are cells of one clone more alike than cells of different clones? | `res$coherence` | `clonal_coherence()` |
-| How similar are clones to one another? | `res$clones` (`x`, `y`), `plot_clone_map()` | `embed_clones()` |
-| Which clones behave alike? | `res$programmes`, `res$composition` | `find_programmes()` |
-| Does a label (antigen binding, isotype, sort gate) explain how clones differ? | `res$profile_tests`, `res$tests` | `profile_association()`, `association_test()` |
-| Do clones keep their state over time or across tissues? | `res$memory` (with `time_key`) | `clonal_memory()` |
-| How much less mutated is a clone's ASC output than its own germinal-centre cells? | | `export_lag()` |
-| Which genes are shared within clones, or mark the clone landscape? | | `gene_heritability()`, `programme_markers()`, `landscape_genes()` |
-
-## What you get
-
-| Function | Runs | Returns |
-|---|---|---|
-| `run_threadfin()` | `threadfin.run` | `summary`, `coherence`, `clones`, `programmes`, `composition`, `profile_tests`, `tests`, `memory`, `cells`, `methods`, as data frames and text |
-| `as_anndata()` | | the AnnData Threadfin works on, from an `.h5ad` file, a Seurat object or a SingleCellExperiment |
-| `read_contigs()`, `define_clones_dandelion()` | `threadfin.read_contigs`, `define_clones_dandelion` | contigs with AIRR names; one clone id per cell |
-| `prepare_embedding()`, `clone_profiles()`, `clonal_coherence()`, `embed_clones()`, `find_programmes()`, ... | the steps of `threadfin.pp` and `threadfin.tl` | data frames and lists |
-| `plot_overview()`, `plot_clone_map()`, `plot_threadfin()`, ... | `ThreadfinResult.plot`, `threadfin.pl` | the figure on the R device, in a file (PDF, PNG, SVG) or as a raster |
-| `save_threadfin()`, `read_threadfin()` | `to_csv`, `write_h5ad`, `ThreadfinResult.from_adata` | the clone table, report, Methods paragraph and AnnData; the result again |
-
-T cells work the same way (pass the TCR contigs as `bcr`); clones defined elsewhere go in a `clone_id` column of
-the cell metadata, without `bcr`. `py_object(res)` is the Python result, for anything not shown in R.
-
-## The whole Python package
-
-`tf` is Threadfin itself, under the name its documentation uses (`import threadfin as tf`), so every function of
-the [Python API](https://github.com/Reynold4k/Threadfin/blob/main/docs/API.md) is one `$` away, and whole numbers
-reach integer arguments as integers:
+### 3. Spatial V(D)J biology in 4 lines (Visium, Slide-seq, SIRUP)
 
 ```r
-adata <- tf$sim$simulate_repertoire(scenario = "bifurcation", random_state = 0)   # a repertoire with a known answer
-tf$tl$map_quality(features, xy)             # score any clone map: clone profiles and their coordinates
-tf$tl$lineage_heritability(y, forest)       # do close relatives on a lineage tree share their state?
+library(threadfin)
+
+sp_res <- run_spatial(
+  spatial_seurat_or_h5ad,
+  clone_key = "clone_id",
+  section_key = "section",
+  coord_keys = c("x_um", "y_um"),
+  gene_panel = b_intrinsic_non_ig_genes,   # strips bystander stromal mixing + IG genes
+  compartment_key = "he_zone",             # optional H&E annotation for bridging clones
+  n_jobs = 8
+)
+
+sp_res$coherence          # section-stratified spatial V(D)J library QC
+sp_res$colocalization     # zero-shared-spot physical spatial co-localization test
+sp_res$cross_section      # 3-D serial-section clonal persistence
+plot_spatial_clones(sp_res, section_key = "section", file = "spatial_clones.pdf")
+plot_spatial_bridges(sp_res, section_key = "section", top_n = 5, file = "spatial_bridges.pdf")
 ```
 
-## Python environment
+### Reading the four main outputs
 
-`install_threadfin()` makes a virtual environment (conda when no Python 3.10 or newer is found) and installs
-`threadfin[dandelion]` (4.6 or later) from PyPI with pip. To use a Python you manage yourself, set
-`RETICULATE_PYTHON` to it before the first threadfin call. `threadfin_available()` says whether Threadfin loads.
+| Question | R object | What to check |
+|---|---|---|
+| **1. Do sister cells share state?** | `res$coherence` | `icc` vs `null_mean` (shuffled within `strata_key`), `excess`, and `p_value`. |
+| **2. How are clones arranged & what genes drive them?** | `res$clones`, `explain_profiles(res)` | Connected Clone UMAP (`x`, `y`), `state_spread`/`bridging_score`, linear explainability `R²`, and top non-IG genes. |
+| **3. Which clones behave alike?** | `res$programmes`, `res$composition` | Bootstrap Jaccard `stability`: **≥ 0.75** stable, **0.60–0.75** borderline, **< 0.60** do not interpret as discrete clusters. |
+| **4. Do orthogonal labels or physical tissue niches match clones?** | `res$profile_tests`, `res$tests`, `sp_res$colocalization` | Profile-space `R²` vs donor × clone-size null; per-programme effects (FDR < 0.05); zero-shared-spot spatial co-localization `rho`. |
 
-Clone ids are the same in every session. reticulate starts Python with R's environment, so unless `PYTHONHASHSEED=0`
-was set before Python started (for example in `.Renviron`), Threadfin calls the clones in a separate Python process
-started with seed 0 (about 2 s more), as it does in Python; the clone ids are identical either way.
+> **Five quick guardrails:** (1) Never filter out small clones by reliability (`min_cells = 2` shrinks small clones automatically); (2) never put a tissue, time point, or FACS gate you want to test into `sample_key` (use `sample_key = "donor", strata_key = "sample"`); (3) never pass `section_key` as `donor_key` when clones span 3-D serial tissue slices; (4) heed `sample_level = TRUE` warnings; (5) validate with non-RNA measurements (isotype, SHM, antigen binding, surface proteins, H&E microanatomy, or longitudinal follow-up).
 
-## Learn more
+## Full Python API access via `tf$`
 
-* `vignette("threadfin")`: the analysis from R on a simulated repertoire, no download needed.
-* [Threadfin documentation](https://github.com/Reynold4k/Threadfin/blob/main/docs/README.md) and
-  [tutorials](https://github.com/Reynold4k/Threadfin/tree/main/docs/tutorials): the methods, every function and
-  the analyses in depth.
+`tf` exposes the complete Python `threadfin` (`v1.0.0`) package directly in R with automatic integer conversion:
 
-## How to cite
+```r
+# Score any 2-D clone map
+tf$tl$map_quality(py_object(res)$adata$uns[["threadfin"]][["profiles"]][["features"]], res$clones[, c("x", "y")])
 
-Please cite Threadfin as in its [CITATION.cff](https://github.com/Reynold4k/Threadfin/blob/main/CITATION.cff), and
-the tools it builds on: Dandelion (Suo *et al.*, *Nat. Biotechnol.* 2024), Scanpy (Wolf *et al.*, *Genome Biol.*
-2018) and UMAP (McInnes *et al.*, *J. Open Source Softw.* 2018).
+# Frozen cross-cohort / spatial expression model
+frozen <- tf$pp$FrozenExpressionModel$fit(adata_ref, n_top_genes = 2000L, n_comps = 30L)
+X_query <- frozen$transform(adata_query)
 
-## Licence
+# Within-clone mutation-tree heritability
+tf$tl$lineage_heritability(y, forest)
+```
 
-MIT, see [LICENSE.md](LICENSE.md).
+## Troubleshooting (R & `reticulate`)
+
+| Issue | Cause & 1-line fix |
+|---|---|
+| `threadfin_available()` returns `FALSE` | Run `threadfin::install_threadfin()`, then **restart R** before calling `library(threadfin)`. |
+| Want to use your own conda/venv Python | Set `Sys.setenv(RETICULATE_PYTHON = "/path/to/python")` (or in `.Renviron`) **before** loading `library(threadfin)`. |
+| Reproducibility across R sessions (`PYTHONHASHSEED`) | Handled automatically: clone calling runs under seed `0` in every session. |
+| Seurat v5 split layers (`counts.1`, `counts.2`) | Run `SeuratObject::JoinLayers(seurat_obj)` before calling `run_threadfin()` or `run_spatial()`. |
+| Using `scRepertoire` clone IDs | Prefix clone IDs with donor (`seurat_obj$clone_id <- paste0(seurat_obj$donor, "|", seurat_obj$CTstrict)`) and omit `bcr`. |
+
+## Citation and licence
+
+Cite `Threadfin` (`v1.0.0`) using [CITATION.cff](https://github.com/Reynold4k/Threadfin/blob/main/CITATION.cff) (Zenodo DOI [10.5281/zenodo.23824521](https://doi.org/10.5281/zenodo.23824521)); `res$methods` prints a ready-to-paste Methods paragraph with exact package versions. Released under the [MIT Licence](LICENSE.md).

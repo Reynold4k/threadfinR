@@ -44,7 +44,7 @@ A label that is the same for every cell of each sample (a tissue, sort gate or v
 library) compares samples, not independent clones; the result says so (\code{sample_level}).
 }
 \examples{
-\dontshow{if (threadfin_available()) withAutoprint(\{ # examplesIf}
+\dontshow{if (threadfin_available()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 \donttest{
 adata <- simulate_repertoire(n_clones = 600, random_state = 0)
 clone_profiles(adata, basis = "X_pca", context_key = "context", donor_key = "donor",
@@ -58,16 +58,22 @@ head(association_test(adata, "true_programme", n_perm = 500))
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-Other analysis steps:
-\code{\link[=clonal_coherence]{clonal_coherence()}},
-\code{\link[=clonal_memory]{clonal_memory()}},
-\code{\link[=clone_profiles]{clone_profiles()}},
-\code{\link[=embed_clones]{embed_clones()}},
-\code{\link[=export_lag]{export_lag()}},
-\code{\link[=find_programmes]{find_programmes()}},
-\code{\link[=gene_heritability]{gene_heritability()}},
-\code{\link[=prepare_embedding]{prepare_embedding()}},
-\code{\link[=programme_composition]{programme_composition()}},
-\code{\link[=programme_markers]{programme_markers()}}
+Other analysis steps: 
+\code{\link{branch_dynamics}()},
+\code{\link{clonal_coherence}()},
+\code{\link{clonal_memory}()},
+\code{\link{clone_diversity}()},
+\code{\link{clone_profiles}()},
+\code{\link{clone_pseudotime}()},
+\code{\link{compare_representations}()},
+\code{\link{embed_clones}()},
+\code{\link{embed_featuremap}()},
+\code{\link{explain_profiles}()},
+\code{\link{export_lag}()},
+\code{\link{find_programmes}()},
+\code{\link{gene_heritability}()},
+\code{\link{prepare_embedding}()},
+\code{\link{programme_composition}()},
+\code{\link{programme_markers}()}
 }
 \concept{analysis steps}

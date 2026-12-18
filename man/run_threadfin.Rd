@@ -84,7 +84,7 @@ The AnnData that Threadfin works on keeps every result (\code{py_object(res)$ada
 AnnData, it is changed in place, as in Python; files and R objects are converted to a new AnnData first.
 }
 \examples{
-\dontshow{if (threadfin_available()) withAutoprint(\{ # examplesIf}
+\dontshow{if (threadfin_available()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 \donttest{
 # a simulated repertoire with a known answer; it has clone ids and an embedding already
 adata <- simulate_repertoire(n_clones = 600, random_state = 0)

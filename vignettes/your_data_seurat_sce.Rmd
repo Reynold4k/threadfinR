@@ -1,0 +1,147 @@
+---
+title: "Running Threadfin on Seurat and SingleCellExperiment objects"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Running Threadfin on Seurat and SingleCellExperiment objects}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+This vignette shows step-by-step how to run **Threadfin** on your own `Seurat` (v4 or v5) or `SingleCellExperiment` object in R, attach clone programmes back onto your R object for `DimPlot()`, and avoid the three most common metadata mistakes.
+
+## 1. Prepare your `Seurat` or `SingleCellExperiment` object
+
+Before calling `run_threadfin()`, check four quick things:
+1. **Keep the full immune lineage** (for example, all B cells including plasma cells/plasmablasts—do not remove plasma cells if you want to see GC-to-ASC clonal links).
+2. **Use raw UMI counts** (for Seurat v5 with split layers like `counts.1` / `counts.2`, join layers first!).
+3. **Gene names must be symbols** (`IGHG1`, `TRBC2`, not Ensembl IDs) so Threadfin automatically strips all IG and TCR genes before PCA.
+4. **Clean `donor` and `sample` columns** with no `NA` values.
+
+```{r prep-seurat}
+library(Seurat)
+library(threadfin)
+
+# Seurat v5 only: merge split count layers into one raw counts matrix
+seurat_obj <- JoinLayers(seurat_obj)
+
+# Quick sanity checks
+dim(seurat_obj)
+head(rownames(seurat_obj))                           # should be gene symbols (IGHG1, CD79A...)
+table(seurat_obj$donor, seurat_obj$sample, useNA = "ifany")
+```
+
+## 2. Prepare receptor contigs (10x Cell Ranger, AIRR, or `scRepertoire`)
+
+### Option A: Single or multi-sample 10x Cell Ranger VDJ CSVs
+Make sure the contig `cell_id` matches `colnames(seurat_obj)`! When multiple 10x samples are merged in Seurat, barcodes usually gain a sample prefix or suffix:
+
+```{r contigs-multi}
+# Inspect your Seurat cell barcode format first!
+head(colnames(seurat_obj), 3)
+# e.g. "S1_AAACCTGAGAAACCAT-1"
+
+samples <- c(S1 = "S1/filtered_contig_annotations.csv",
+             S2 = "S2/filtered_contig_annotations.csv")
+
+contig_list <- lapply(names(samples), function(s) {
+  df <- read.csv(samples[[s]], stringsAsFactors = FALSE)
+  df$barcode <- paste0(s, "_", df$barcode)   # match Seurat colnames exactly!
+  df
+})
+contigs <- do.call(rbind, contig_list)
+
+# Verify barcode overlap before running Threadfin
+mean(colnames(seurat_obj) %in% contigs$barcode)
+```
+
+### Option B: Already called clones with `scRepertoire` or `Immcantation / Change-O`?
+Put clone IDs directly in `seurat_obj$clone_id` (prefixed by donor so IDs never collide across donors!) and **omit `bcr`**:
+
+```{r screp}
+# Example using scRepertoire's CTstrict column
+seurat_obj$clone_id <- ifelse(
+  is.na(seurat_obj$CTstrict),
+  NA_character_,
+  paste0(seurat_obj$donor, "|", seurat_obj$CTstrict)
+)
+```
+
+## 3. Choose `donor_key`, `sample_key`, and `strata_key` carefully
+
+This is the single most important choice in Threadfin:
+
+- **One library per donor:** `donor_key = "donor", sample_key = "donor"`
+- **Multiple tissues, time points, or FACS gates per donor (separate libraries):**
+  set **`donor_key = "donor", sample_key = "donor", strata_key = "sample"`**.
+  Never put a tissue, time point, or sort gate you want to compare into `sample_key`, because `sample_key` subtracts the mean of each group before profiling clones!
+
+## 4. Run Threadfin and write results back to Seurat
+
+```{r run-seurat}
+res <- run_threadfin(
+  seurat_obj,
+  bcr = contigs,                           # omit if seurat_obj$clone_id is already set
+  donor_key = "donor",
+  sample_key = "donor",                    # nuisance context to centre on
+  strata_key = "sample",                   # library/tube unit for coherence permutations
+  state_key = "cell_type",                 # RNA cell types (descriptive only)
+  composition_weight = "clones",           # equal weight per clone in composition bars
+  test = c("isotype", "antigen_binding"),  # orthogonal non-RNA columns in seurat_obj@meta.data
+  n_jobs = 8,
+  random_state = 0
+)
+
+summary(res)
+plot_overview(res, file = "seurat_threadfin_overview.pdf")
+
+# Attach clone_id and clone_programme back onto Seurat metadata
+idx <- match(colnames(seurat_obj), res$cells$cell)
+seurat_obj$clone_id <- res$cells$clone_id[idx]
+seurat_obj$clone_programme <- res$cells$clone_programme[idx]
+
+# Compare cell-level UMAP coloured by cell type vs clone programme
+DimPlot(seurat_obj, group.by = c("cell_type", "clone_programme"))
+```
+
+## 5. Using a `SingleCellExperiment` (Bioconductor)
+
+`SingleCellExperiment` works with the exact same call (using the `counts` assay automatically):
+
+```{r run-sce}
+library(SingleCellExperiment)
+library(threadfin)
+
+res <- run_threadfin(
+  sce,
+  bcr = contigs,
+  donor_key = "donor",
+  sample_key = "donor",
+  strata_key = "sample",
+  state_key = "cell_type",
+  test = c("isotype", "shm"),
+  n_jobs = 8
+)
+
+idx <- match(colnames(sce), res$cells$cell)
+colData(sce)$clone_programme <- res$cells$clone_programme[idx]
+```
+
+## 6. Four quick checks before trusting a result
+
+```{r checks}
+# 1) Is clonal coherence significant above sample composition?
+res$coherence
+
+# 2) Check bootstrap Jaccard stability (>= 0.75 stable, < 0.60 continuum)
+res$programmes
+
+# 3) Check whether one skewed donor dominates a programme
+prop.table(table(res$clones$donor, res$clones$clone_programme), margin = 2)
+
+# 4) Watch for sample_level = TRUE warnings in orthogonal label tests
+res$profile_tests
+```

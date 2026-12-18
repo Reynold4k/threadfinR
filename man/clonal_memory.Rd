@@ -30,7 +30,7 @@ of its donor seen at the same two levels, with each snapshot's own sampling nois
 everything that distinguishes them; 0: a clone is no more similar to its earlier self than to another clone.
 }
 \examples{
-\dontshow{if (threadfin_available()) withAutoprint(\{ # examplesIf}
+\dontshow{if (threadfin_available()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 \donttest{
 adata <- simulate_repertoire(n_clones = 400, n_timepoints = 2, memory = 0.8, random_state = 0)
 clone_profiles(adata, basis = "X_pca", context_key = "context", donor_key = "donor",
@@ -42,16 +42,22 @@ mem$memory_index_ci
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-Other analysis steps:
-\code{\link[=clonal_coherence]{clonal_coherence()}},
-\code{\link[=clone_profiles]{clone_profiles()}},
-\code{\link[=embed_clones]{embed_clones()}},
-\code{\link[=export_lag]{export_lag()}},
-\code{\link[=find_programmes]{find_programmes()}},
-\code{\link[=gene_heritability]{gene_heritability()}},
-\code{\link[=prepare_embedding]{prepare_embedding()}},
-\code{\link[=profile_association]{profile_association()}},
-\code{\link[=programme_composition]{programme_composition()}},
-\code{\link[=programme_markers]{programme_markers()}}
+Other analysis steps: 
+\code{\link{branch_dynamics}()},
+\code{\link{clonal_coherence}()},
+\code{\link{clone_diversity}()},
+\code{\link{clone_profiles}()},
+\code{\link{clone_pseudotime}()},
+\code{\link{compare_representations}()},
+\code{\link{embed_clones}()},
+\code{\link{embed_featuremap}()},
+\code{\link{explain_profiles}()},
+\code{\link{export_lag}()},
+\code{\link{find_programmes}()},
+\code{\link{gene_heritability}()},
+\code{\link{prepare_embedding}()},
+\code{\link{profile_association}()},
+\code{\link{programme_composition}()},
+\code{\link{programme_markers}()}
 }
 \concept{analysis steps}

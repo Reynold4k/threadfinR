@@ -1,0 +1,102 @@
+---
+title: "Spatial V(D)J Biology, Feature Interpretability, and Branching Trajectories"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Spatial V(D)J Biology, Feature Interpretability, and Branching Trajectories}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+## Overview
+
+Starting in **Threadfin `v1.0.0`**, both Python (`threadfin`) and R (`threadfinR`) include first-class support for:
+
+1. **Spatial V(D)J biology** (`run_spatial()`, `assign_dominant_clones()`, `prepare_spatial_embedding()`, `spatial_colocalization()`, `cross_section_persistence()`, `spatial_bridges()`),
+2. **Direct feature interpretability** (`explain_profiles()`, `clone_diversity()`, `compare_representations()`), and
+3. **Branching clone trajectories** (`embed_featuremap()`, `clone_pseudotime()`, `branch_dynamics()`).
+
+---
+
+## 1. Explaining what drives each clone axis (opening the black box)
+
+After running `run_threadfin()` on any single-cell Seurat, SingleCellExperiment, or `.h5ad` object, call `explain_profiles()` to see which non-receptor genes and cell states drive Clone PC1–PC3, along with 5-fold cross-validated linear explainability `R^2`:
+
+```{r}
+library(threadfin)
+
+adata <- simulate_repertoire(n_clones = 600, random_state = 0)
+res <- run_threadfin(
+  adata,
+  donor_key = "donor",
+  sample_key = "context",
+  basis = "X_pca",
+  state_key = "true_state"
+)
+
+exp <- explain_profiles(res, n_axes = 3, state_key = "true_state", top_genes = 10)
+exp$linear_explainability_r2
+exp$axis_summary
+exp$state_correlations
+
+# Size-controlled clonal multipotency (rarefied Shannon entropy at n = 5 cells/clone)
+ent <- clone_diversity(res, state_key = "true_state", rarefy_n = 5)
+head(ent)
+
+# Clones with highest continuous state_spread and bridging_score
+head(res$clones[order(-res$clones$bridging_score), c("n_cells", "state_spread", "bridging_score")])
+```
+
+---
+
+## 2. Branching clone trajectories & geodesic pseudotime
+
+```{r}
+# Root on your starting compartment (e.g. naive unswitched clones)
+root_mask <- seq_len(nrow(res$clones)) %in% order(res$clones$x)[1:15]
+pt <- clone_pseudotime(res, root_mask = root_mask, basis = "profiles", k = 15)
+
+# Summarize biological trends (binned mean +/- 95% bootstrap CI + donor-demeaned Spearman rho)
+dyn <- branch_dynamics(
+  res,
+  pseudotime_key = "geodesic_pseudotime",
+  targets = c("state_spread", "reliability"),
+  branch_key = "clone_programme",
+  donor_key = "donor"
+)
+dyn$stats
+plot_trajectory_curve(dyn, target = "state_spread")
+```
+
+---
+
+## 3. Spatial V(D)J biology in intact tissue (`run_spatial`)
+
+On spatial V(D)J datasets (10x Visium + PacBio, 10-µm AIR-SPACE Slide-seq, or SIRUP), `run_spatial()` handles bystander stromal removal, receptor-blind hybrid clone profiling, section-stratified coherence QC, zero-shared-spot physical spatial co-localization, 3-D serial-section persistence, and multi-compartment bridging clones in one call:
+
+```{r}
+sp_res <- run_spatial(
+  spatial_seurat_obj,
+  clone_key = "clone_id",
+  section_key = "section",
+  coord_keys = c("x_um", "y_um"),
+  gene_panel = b_intrinsic_non_ig_genes,
+  min_panel_umi = 5,
+  compartment_key = "he_zone",
+  representation = "hybrid",
+  n_jobs = 8
+)
+
+# Inspect spatial statistics
+sp_res$coherence          # spatial library clonal ICC QC
+sp_res$colocalization     # zero-shared-spot 10-NN physical co-localization rho & P value
+sp_res$cross_section      # 3-D serial-section persistence across slices
+head(sp_res$bridges)      # Follicle + Extrafollicular bridging clones
+
+# Plot clones and bridging clones directly onto tissue coordinates
+plot_spatial_clones(sp_res, section_key = "section", file = "spatial_clones.pdf")
+plot_spatial_bridges(sp_res, section_key = "section", top_n = 5, file = "spatial_bridges.pdf")
+```

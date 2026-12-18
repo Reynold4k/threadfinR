@@ -5,16 +5,17 @@
 #' Clone profiles
 #'
 #' Runs `threadfin.tl.clone_profiles()`, step 1 of Tutorial 4: one profile per clone with two or more cells, from
-#' the cells' coordinates in an expression embedding, centred on their sampling context, summarised by the clone's
-#' distribution of states (`representation = "kernel"`, as [run_threadfin()] uses) or its mean, and shrunk towards
-#' the average profile the fewer cells the clone has. Clones are never filtered on reliability.
+#' the cells' coordinates in an expression embedding, centred on their sampling context, summarised by Threadfin's
+#' hybrid empirical-Bayes representation (`representation = "hybrid"`, default in v1.0, combining exact shrunk
+#' mean coordinates with multi-scale orthogonal random Fourier features), `"kernel"`, or `"mean"`. Clones are never
+#' filtered on reliability.
 #'
 #' @param x A Python AnnData ([as_anndata()], [simulate_repertoire()]) or a [run_threadfin()] result. The results
 #'   are written into its AnnData (`uns["threadfin"]`), where the later steps find them.
 #' @param ... Arguments of the Python function, by name; for `clone_profiles()`: `clone_key` (`"clone_id"`),
 #'   `basis` (`"X_pca"`), `context_key` (the sampling context, e.g. the sample), `donor_key`, `representation`
-#'   (`"mean"` or `"kernel"`), `n_features`, `n_components`, `bandwidth`, `smooth`, `min_cells` (2),
-#'   `random_state`, `verbose`.
+#'   (`"hybrid"`, `"kernel"`, or `"mean"`), `n_features`, `n_components`, `bandwidth`, `smooth`, `min_cells` (2),
+#'   `n_jobs`, `random_state`, `verbose`.
 #' @return A data frame, one row per profiled clone: `clone_id`, `n_cells`, `reliability` and, when available,
 #'   `donor` and `n_contexts`.
 #' @family analysis steps
@@ -341,7 +342,7 @@ prepare_embedding <- function(x, ...) {
 
 #' Call clones with Dandelion
 #'
-#' Runs `threadfin.define_clones_dandelion()`, Threadfin's clone definition (Tutorial 2, section 6): cells belong
+#' Runs `threadfin.define_clones_dandelion()`, Threadfin's clone definition (see Reading Your Data, Section 3): cells belong
 #' to one clone when they use the same V and J genes on both chains (heavy and light; beta and alpha), with
 #' junctions of the same length and at least 85 % identical in amino acids for B cells, identical for T cells.
 #' Called within each donor (`donor_key`), so no clone spans two individuals. Clones are called under Python's
@@ -370,4 +371,105 @@ define_clones_dandelion <- function(contigs, ...) {
     contigs <- .contigs_to_py(contigs)
   }
   .result_value(.call_py("define_clones_dandelion", list(contigs), .kwargs(list(...))))
+}
+
+#' FeatureMAP clone embedding (2-D or 3-D)
+#'
+#' Runs `threadfin.tl.embed_featuremap()`: embeds clone profiles using FeatureMAP-GEX or FeatureMAP-GVA in 2 or 3
+#' dimensions to resolve branching clonal continuums.
+#'
+#' @inheritParams clone_profiles
+#' @param ... Arguments of `embed_featuremap()`: `method` (`"gva"` or `"gex"`), `n_components` (2 or 3),
+#'   `n_neighbors`, `min_dist`, `threshold`, `key_prefix`, `random_state`, `verbose`.
+#' @return A data frame of FeatureMAP clone coordinates.
+#' @family analysis steps
+#' @export
+embed_featuremap <- function(x, ...) {
+  .frame(.call_py(c("tl", "embed_featuremap"), list(.adata_of(x)), .kwargs(list(...))))
+}
+
+#' Clone-level Dijkstra geodesic pseudotime
+#'
+#' Runs `threadfin.tl.clone_pseudotime()`: computes normalized shortest-path geodesic pseudotime (`[0, 1]`)
+#' along the clone k-NN graph starting from the medoid of `root_mask`.
+#'
+#' @inheritParams clone_profiles
+#' @param root_mask Logical vector aligned to profiled clones, or character vector of root clone IDs.
+#' @param ... Further arguments of `clone_pseudotime()`: `basis` (`"umap"`, `"profiles"`, or FeatureMAP prefix),
+#'   `k` (15), `key_added`, `verbose`.
+#' @return A numeric vector of normalized clone pseudotimes named by clone ID.
+#' @family analysis steps
+#' @export
+clone_pseudotime <- function(x, root_mask, ...) {
+  rm <- if (is.logical(root_mask)) as.list(root_mask) else .names_arg(root_mask)
+  .result_value(.call_py(c("tl", "clone_pseudotime"), list(.adata_of(x), rm), .kwargs(list(...))))
+}
+
+#' Summarize biological trends along clone geodesic pseudotime
+#'
+#' Runs `threadfin.tl.branch_dynamics()`: binned mean +/- 95% bootstrap CI curves plus raw and donor-demeaned
+#' Spearman correlations for each target along `pseudotime_key`.
+#'
+#' @inheritParams clone_profiles
+#' @param pseudotime_key Column in the clone table holding geodesic pseudotime.
+#' @param targets Character vector of clone-table columns to summarize along pseudotime.
+#' @param ... Further arguments of `branch_dynamics()`: `branch_key`, `donor_key`, `n_bins`, `n_boot`, `random_state`.
+#' @return A list with data frames `curves` and `stats`.
+#' @family analysis steps
+#' @export
+branch_dynamics <- function(x, pseudotime_key, targets, ...) {
+  .result_value(
+    .call_py(c("tl", "branch_dynamics"), list(.adata_of(x), pseudotime_key, .names_arg(targets)), .kwargs(list(...)))
+  )
+}
+
+#' Explain the biological meaning of Threadfin clone profile axes
+#'
+#' Runs `threadfin.tl.explain_profiles()`: maps each top clone profile PC directly back to its variance share,
+#' 5-fold cross-validated linear explainability `R^2`, top positively and negatively driving non-receptor genes,
+#' and cell-state composition correlations.
+#'
+#' @inheritParams clone_profiles
+#' @param ... Arguments of `explain_profiles()`: `n_axes` (3), `state_key`, `layer`, `top_genes` (15),
+#'   `exclude_receptor_genes`, `verbose`.
+#' @return A list with `axis_summary`, `top_genes`, `state_correlations`, and `linear_explainability_r2`.
+#' @family analysis steps
+#' @export
+explain_profiles <- function(x, ...) {
+  .dict_result(
+    .call_py(c("tl", "explain_profiles"), list(.adata_of(x)), .kwargs(list(...))),
+    "threadfin_profile_explanation"
+  )
+}
+
+#' Clone-level transcriptional state diversity (Shannon entropy)
+#'
+#' Runs `threadfin.tl.clone_diversity()`: per-clone Shannon entropy across cell states, with optional
+#' size-controlled fixed-size rarefaction (`rarefy_n`).
+#'
+#' @inheritParams clone_profiles
+#' @param state_key Metadata column holding cell-state labels.
+#' @param ... Further arguments of `clone_diversity()`: `clone_key`, `min_annotated_cells`, `rarefy_n`,
+#'   `n_resamples`, `random_state`, `key_added`, `verbose`.
+#' @return A numeric vector of clone entropies named by clone ID.
+#' @family analysis steps
+#' @export
+clone_diversity <- function(x, state_key, ...) {
+  .result_value(.call_py(c("tl", "clone_diversity"), list(.adata_of(x), state_key), .kwargs(list(...))))
+}
+
+#' Compare hybrid, kernel, and mean clone representations on a biological target
+#'
+#' Runs `threadfin.tl.compare_representations()`: empirical 5-fold cross-validated comparison of `"hybrid"`,
+#' `"kernel"`, and `"mean"` clone representations on held-out biological recovery and linear explainability.
+#'
+#' @inheritParams clone_profiles
+#' @param target Cell-level metadata column to predict at clone level.
+#' @param ... Further arguments of `compare_representations()`: `clone_key`, `basis`, `context_key`, `donor_key`,
+#'   `k`, `random_state`, `verbose`.
+#' @return A data frame comparing representations across OOF `R^2`, Spearman `rho`, runtime, and explainability.
+#' @family analysis steps
+#' @export
+compare_representations <- function(x, target, ...) {
+  .frame(.call_py(c("tl", "compare_representations"), list(.adata_of(x), target), .kwargs(list(...))))
 }

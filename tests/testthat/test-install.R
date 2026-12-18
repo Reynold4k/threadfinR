@@ -1,12 +1,12 @@
 test_that("pip requirements are built from extras and versions", {
   spec <- threadfin:::.pip_spec
-  expect_equal(spec(), "threadfin[dandelion]>=4.6")
-  expect_equal(spec(NULL), "threadfin>=4.6")
-  expect_equal(spec("dandelion", "4.6.1"), "threadfin[dandelion]==4.6.1")
+  expect_equal(spec(), "threadfin[dandelion]>=1.0.0")
+  expect_equal(spec(NULL), "threadfin>=1.0.0")
+  expect_equal(spec("dandelion", "1.0.0"), "threadfin[dandelion]==1.0.0")
   expect_equal(spec(c("dandelion", "data"), NULL), "threadfin[dandelion,data]")
-  expect_equal(spec(NULL, ">= 4.6, < 5"), "threadfin>=4.6,<5")
+  expect_equal(spec(NULL, ">= 1.0.0, < 2"), "threadfin>=1.0.0,<2")
   expect_error(spec("dandelion; rm -rf"), "extras")
-  expect_error(spec("dandelion", c(">=4.6", "<5")), "one requirement")
+  expect_error(spec("dandelion", c(">=1.0.0", "<2")), "one requirement")
 })
 
 test_that("install_threadfin validates its method", {

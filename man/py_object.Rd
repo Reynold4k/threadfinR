@@ -19,7 +19,7 @@ result does not show is one \code{$} away: \code{py_object(res)$adata} is the An
 label tests. Results also pass to Python functions as this object (\code{tf$pl$overview(py_object(res)$adata)}).
 }
 \examples{
-\dontshow{if (threadfin_available()) withAutoprint(\{ # examplesIf}
+\dontshow{if (threadfin_available()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 \donttest{
 res <- run_threadfin(simulate_repertoire(n_clones = 300, random_state = 0),
                      donor_key = "donor", sample_key = "context", basis = "X_pca",

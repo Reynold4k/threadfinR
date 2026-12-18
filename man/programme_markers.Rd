@@ -29,23 +29,29 @@ clone graph), with no programmes needed. Both describe the landscape the profile
 not independent tests of it.
 }
 \examples{
-\dontshow{if (threadfin_available()) withAutoprint(\{ # examplesIf}
+\dontshow{if (threadfin_available()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # after run_threadfin() on counts (which writes the "log_norm" layer):
 # programme_markers(res)
 # landscape_genes(res, n_top = 30)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-Other analysis steps:
-\code{\link[=clonal_coherence]{clonal_coherence()}},
-\code{\link[=clonal_memory]{clonal_memory()}},
-\code{\link[=clone_profiles]{clone_profiles()}},
-\code{\link[=embed_clones]{embed_clones()}},
-\code{\link[=export_lag]{export_lag()}},
-\code{\link[=find_programmes]{find_programmes()}},
-\code{\link[=gene_heritability]{gene_heritability()}},
-\code{\link[=prepare_embedding]{prepare_embedding()}},
-\code{\link[=profile_association]{profile_association()}},
-\code{\link[=programme_composition]{programme_composition()}}
+Other analysis steps: 
+\code{\link{branch_dynamics}()},
+\code{\link{clonal_coherence}()},
+\code{\link{clonal_memory}()},
+\code{\link{clone_diversity}()},
+\code{\link{clone_profiles}()},
+\code{\link{clone_pseudotime}()},
+\code{\link{compare_representations}()},
+\code{\link{embed_clones}()},
+\code{\link{embed_featuremap}()},
+\code{\link{explain_profiles}()},
+\code{\link{export_lag}()},
+\code{\link{find_programmes}()},
+\code{\link{gene_heritability}()},
+\code{\link{prepare_embedding}()},
+\code{\link{profile_association}()},
+\code{\link{programme_composition}()}
 }
 \concept{analysis steps}

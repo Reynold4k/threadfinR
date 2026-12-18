@@ -69,7 +69,7 @@ as_anndata <- function(x, assay = NULL, layer = "counts", reductions = TRUE, obs
 #' Runs `threadfin.read_contigs()`: the contig-level receptor table (one row per BCR or TCR chain) from Cell
 #' Ranger's `filtered_contig_annotations.csv`, an AIRR rearrangement `.tsv` or a data frame, with AIRR column names
 #' (`cell_id`, `v_call`, `j_call`, `junction`, ...) and only the contigs Cell Ranger calls cells and high-confidence.
-#' Use it to prepare contigs for [define_clones_dandelion()] (Tutorial 2, section 6).
+#' Use it to prepare contigs for [define_clones_dandelion()] (see Reading Your Data, Section 3).
 #'
 #' @param bcr A file path, a data frame (read from one of these files; it goes to Python as pandas reads the
 #'   file), or a Python object (a pandas table, a scirpy AnnData or MuData).

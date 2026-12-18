@@ -20,10 +20,10 @@ A data frame, one row per contig.
 Runs \code{threadfin.read_contigs()}: the contig-level receptor table (one row per BCR or TCR chain) from Cell
 Ranger's \code{filtered_contig_annotations.csv}, an AIRR rearrangement \code{.tsv} or a data frame, with AIRR column names
 (\code{cell_id}, \code{v_call}, \code{j_call}, \code{junction}, ...) and only the contigs Cell Ranger calls cells and high-confidence.
-Use it to prepare contigs for \code{\link[=define_clones_dandelion]{define_clones_dandelion()}} (Tutorial 2, section 6).
+Use it to prepare contigs for \code{\link[=define_clones_dandelion]{define_clones_dandelion()}} (see Reading Your Data, Section 3).
 }
 \examples{
-\dontshow{if (threadfin_available()) withAutoprint(\{ # examplesIf}
+\dontshow{if (threadfin_available()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # contigs <- read_contigs("filtered_contig_annotations.csv")
 # contigs <- contigs[contigs$cell_id \%in\% colnames(seurat_obj), ]
 \dontshow{\}) # examplesIf}

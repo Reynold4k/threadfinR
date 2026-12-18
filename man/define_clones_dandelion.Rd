@@ -20,7 +20,7 @@ A character vector of clone ids named by cell (missing for cells without a heavy
 describe the clone calling.
 }
 \description{
-Runs \code{threadfin.define_clones_dandelion()}, Threadfin's clone definition (Tutorial 2, section 6): cells belong
+Runs \code{threadfin.define_clones_dandelion()}, Threadfin's clone definition (see Reading Your Data, Section 3): cells belong
 to one clone when they use the same V and J genes on both chains (heavy and light; beta and alpha), with
 junctions of the same length and at least 85 \% identical in amino acids for B cells, identical for T cells.
 Called within each donor (\code{donor_key}), so no clone spans two individuals. Clones are called under Python's
@@ -28,7 +28,7 @@ string-hash seed 0 (in a separate Python process when this one was started witho
 clone ids are the same in every session.
 }
 \examples{
-\dontshow{if (threadfin_available()) withAutoprint(\{ # examplesIf}
+\dontshow{if (threadfin_available()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # contigs <- read_contigs("filtered_contig_annotations.csv")
 # contigs$donor <- donor_of_cell[contigs$cell_id]
 # ids <- define_clones_dandelion(contigs, donor_key = "donor")

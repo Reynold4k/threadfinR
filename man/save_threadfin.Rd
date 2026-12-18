@@ -37,7 +37,7 @@ read_threadfin(file)
 (\code{ThreadfinResult.from_adata}), so that its summary, tables and figures are available again.
 }
 \examples{
-\dontshow{if (threadfin_available()) withAutoprint(\{ # examplesIf}
+\dontshow{if (threadfin_available()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 \donttest{
 res <- run_threadfin(simulate_repertoire(n_clones = 300, random_state = 0),
                      donor_key = "donor", sample_key = "context", basis = "X_pca",
