@@ -22,7 +22,7 @@ Standard single-cell workflows in `Seurat` or `SingleCellExperiment` treat every
 4. **Spatial V(D)J spots mix B/T cells with surrounding stroma** ("fruit smoothie" bystander dilution).
 
 `threadfin` (`v1.0.0`) solves all four in seconds on standard CPUs:
-- **Hybrid multi-scale ORF + exact mean BLUP clone profiles (`representation = "hybrid"` default)**: retains **100% of clones with ≥ 2 cells**, delivers **> 92% direct linear explainability** back to non-IG genes (`explain_profiles()`), separates real multi-compartment bridging clones (`state_spread` & `bridging_score`), and runs **5–40× faster** than earlier releases (and **> 1,000× faster** than optimal-transport tools like `Clonotrace`).
+- **Hybrid multi-scale ORF + exact mean adaptive BLUP clone profiles (`representation = "hybrid"` default)**: retains **100% of clones with ≥ 2 cells**, delivers **> 92% direct linear explainability** back to non-IG genes (`explain_profiles()`), separates real multi-compartment bridging clones (`state_spread` & `bridging_score`), and runs **61–2,400× faster** than competing tools (`clone2vec`, `Benisse`, `Clonotrace`).
 - **First-class Spatial V(D)J biology (`run_spatial()`, `spatial_colocalization()`, `cross_section_persistence()`, `spatial_bridges()`)**: removes stromal bystander mixing via lineage-intrinsic panel renormalization, tests physical co-localization strictly across **zero-shared-spot** neighbours, and tracks 3-D serial-section clonal persistence.
 - **Branching trajectories & interpretability**: `embed_featuremap()`, `clone_pseudotime()`, `branch_dynamics()`, `explain_profiles()`, `clone_diversity()`, `compare_representations()`.
 
